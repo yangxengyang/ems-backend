@@ -8,6 +8,6 @@ import { HolidaysService } from './holidays.service.js';
   imports: [TypeOrmModule.forFeature([HolidayEntity])],
   controllers: [HolidaysController],
   providers: [HolidaysService],
-  // exports: [HolidaysService],
+  exports: [HolidaysService],
 })
 export class HolidaysModule {}
