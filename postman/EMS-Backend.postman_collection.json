@@ -1,0 +1,2508 @@
+{
+  "info": {
+    "name": "EMS Backend API (Employee Attendance & Leave Management)",
+    "description": "Postman Collection ສຳລັບທົດສອບ API ທັງໝົດ 72 ເສັ້ນ ຂອງລະບົບ EMS Backend (NestJS 12 + MySQL 8.0+).\n\nວິທີໃຊ້:\n1. ກົດຍິງ `01. Auth > Login (Admin)` ກ່ອນ — ລະບົບຈະບັນທຶກ `accessToken` ໃສ່ຕົວແປ `{{accessToken}}` ໃຫ້ອັດຕະໂນມັດ.\n2. ຫຼັງຈາກນັ້ນສາມາດກົດທົດສອບ API ເສັ້ນອື່ນໆໄດ້ທັນທີໂດຍບໍ່ຕ້ອງກ໊ອບປີ້ Token ດ້ວຍມື.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@ems.local",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin@123456",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Auth (ການເຂົ້າສູ່ລະບົບ)",
+      "description": "API ຢືນຢັນຕົວຕົນ, ກວດຂໍ້ມູນຜູ້ໃຊ້ປັດຈຸບັນ ແລະ ອອກຈາກລະບົບ",
+      "item": [
+        {
+          "name": "Login (Admin — ບັນທຶກ Token ອັດຕະໂນມັດ)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "ເຂົ້າສູ່ລະບົບດ້ວຍບັນຊີ Admin (ຈາກ npm run db:seed) ແລະ ບັນທຶກ accessToken ໃສ່ {{accessToken}} ອັດຕະໂນມັດ.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data && data.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "    if (pm.environment && pm.environment.name) {",
+                  "      pm.environment.set('accessToken', data.accessToken);",
+                  "    }",
+                  "    console.log('Saved accessToken automatically for', data.user && data.user.email);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login (Employee — ສະຫຼັບເປັນພະນັກງານ)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "ເຂົ້າສູ່ລະບົບດ້ວຍບັນຊີພະນັກງານ (ຫຼັງສ້າງພະນັກງານໃນ 08. Employees > Create Employee) ແລະ ບັນທຶກ Token ອັດຕະໂນມັດ.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"emp001@ems.local\",\n  \"password\": \"Employee@123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data && data.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', data.accessToken);",
+                  "    if (pm.environment && pm.environment.name) {",
+                  "      pm.environment.set('accessToken', data.accessToken);",
+                  "    }",
+                  "    console.log('Saved accessToken automatically for', data.user && data.user.email);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "ດຶງຂໍ້ມູນບັນຊີຜູ້ໃຊ້ປັດຈຸບັນທີ່ກຳລັງ Login ຢູ່ (ລວມ roleName ແລະ employeeId)."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "ຢືນຢັນການອອກຈາກລະບົບ (204 No Content)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Roles (ບົດບາດຜູ້ໃຊ້)",
+      "description": "ຈັດການສິດ ແລະ ບົດບາດ (Admin, HR, Manager, Employee)",
+      "item": [
+        {
+          "name": "List Roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles"
+              ]
+            },
+            "description": "[Admin/HR] ດຶງລາຍຊື່ Role ທັງໝົດ."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Role by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Role ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ດຶງຂໍ້ມູນ Role ຕາມ ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Role",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles"
+              ]
+            },
+            "description": "[Admin] ສ້າງ Role ໃໝ່.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Supervisor\",\n  \"description\": \"Team supervisor role\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "5",
+                  "description": "Role ID"
+                }
+              ]
+            },
+            "description": "[Admin] ແກ້ໄຂຊື່ ຫຼື ຄຳອະທິບາຍ Role.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated supervisor role description\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Role",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "5",
+                  "description": "Role ID"
+                }
+              ]
+            },
+            "description": "[Admin] ລຶບ Role (ຖ້າຍັງມີ User ໃຊ້ຢູ່ ຈະຕອບ 409)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Users (ບັນຊີຜູ້ໃຊ້)",
+      "description": "ຈັດການບັນຊີເຂົ້າລະບົບ ແລະ ການປ່ຽນລະຫັດຜ່ານ",
+      "item": [
+        {
+          "name": "Change Own Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/change-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "change-password"
+              ]
+            },
+            "description": "[ທຸກຄົນທີ່ Login] ປ່ຽນລະຫັດຜ່ານຂອງຕົນເອງ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Employee@123456\",\n  \"newPassword\": \"Employee@123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "ຈຳນວນຕໍ່ໜ້າ (1-100)",
+                  "disabled": false
+                },
+                {
+                  "key": "roleId",
+                  "value": "2",
+                  "description": "ກັ່ນຕອງຕາມ Role ID",
+                  "disabled": true
+                },
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "description": "ກັ່ນຕອງຕາມສະຖານະບັນຊີ",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "0",
+                  "description": "Cursor ID ສຳລັບໜ້າຖັດໄປ",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "[Admin/HR] ດຶງລາຍຊື່ບັນຊີຜູ້ໃຊ້ແບ່ງໜ້າ."
+          },
+          "response": []
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "User ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ເບິ່ງລາຍລະອຽດບັນຊີຜູ້ໃຊ້ຕາມ ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "[Admin/HR] ສ້າງບັນຊີຜູ້ໃຊ້ໃໝ່ (ຕົວຢ່າງ: HR Role ID = 2).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hr01@ems.local\",\n  \"password\": \"HrPassword@123\",\n  \"roleId\": 2,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "2",
+                  "description": "User ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ແກ້ໄຂອີເມວ, Role, ລະຫັດຜ່ານ ຫຼື ເປີດ/ປິດບັນຊີ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Departments (ພະແນກ)",
+      "description": "CRUD ຂໍ້ມູນພະແນກໃນອົງກອນ",
+      "item": [
+        {
+          "name": "List Departments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/departments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "departments"
+              ]
+            },
+            "description": "[ທຸກຄົນທີ່ Login] ດຶງລາຍຊື່ພະແນກທັງໝົດ."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Department by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/departments/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "departments",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Department ID"
+                }
+              ]
+            },
+            "description": "[ທຸກຄົນທີ່ Login] ເບິ່ງຂໍ້ມູນພະແນກຕາມ ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/departments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "departments"
+              ]
+            },
+            "description": "[Admin/HR] ສ້າງພະແນກໃໝ່.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"IT & Engineering\",\n  \"description\": \"ພະແນກພັດທະນາຊອບແວ ແລະ ລະບົບເຄືອຂ່າຍ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Department",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/departments/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "departments",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Department ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ແກ້ໄຂຂໍ້ມູນພະແນກ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"IT & Digital Transformation\",\n  \"description\": \"ອັບເດດຄຳອະທິບາຍພະແນກ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Department",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/departments/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "departments",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Department ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ລຶບພະແນກ."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05. Positions (ຕຳແໜ່ງງານ)",
+      "description": "CRUD ຂໍ້ມູນຕຳແໜ່ງງານ",
+      "item": [
+        {
+          "name": "List Positions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/positions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "positions"
+              ]
+            },
+            "description": "[ທຸກຄົນທີ່ Login] ດຶງລາຍຊື່ຕຳແໜ່ງງານທັງໝົດ."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Position by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/positions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "positions",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Position ID"
+                }
+              ]
+            },
+            "description": "[ທຸກຄົນທີ່ Login] ເບິ່ງຂໍ້ມູນຕຳແໜ່ງງານຕາມ ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Position",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/positions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "positions"
+              ]
+            },
+            "description": "[Admin/HR] ສ້າງຕຳແໜ່ງງານໃໝ່.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Software Engineer\",\n  \"description\": \"Full-stack / Backend Developer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Position",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/positions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "positions",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Position ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ແກ້ໄຂຂໍ້ມູນຕຳແໜ່ງງານ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Senior Software Engineer\",\n  \"description\": \"Senior Backend Engineer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Position",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/positions/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "positions",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Position ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ລຶບຕຳແໜ່ງງານ."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06. Work Schedules (ກະເຮັດວຽກ)",
+      "description": "CRUD ກະເຮັດວຽກປົກກະຕິ ແລະ ກະຂ້າມທ່ຽງຄືນ",
+      "item": [
+        {
+          "name": "List Work Schedules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/schedules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "schedules"
+              ],
+              "query": [
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "description": "ກັ່ນຕອງສະເພາະກະທີ່ເປີດໃຊ້",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "[ທຸກຄົນທີ່ Login] ດຶງລາຍຊື່ກະເຮັດວຽກທັງໝົດ."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Work Schedule by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/schedules/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "schedules",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Schedule ID"
+                }
+              ]
+            },
+            "description": "[ທຸກຄົນທີ່ Login] ດຶງລາຍລະອຽດກະເຮັດວຽກຕາມ ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Work Schedule (Night Shift Example)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/schedules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "schedules"
+              ]
+            },
+            "description": "[Admin/HR] ສ້າງກະເຮັດວຽກໃໝ່ (ຕົວຢ່າງກະກາງຄືນ crossesMidnight = true).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Night Shift (22:00 - 06:00)\",\n  \"startTime\": \"22:00\",\n  \"endTime\": \"06:00\",\n  \"crossesMidnight\": true,\n  \"graceMinutes\": 10,\n  \"breakMinutes\": 60,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Work Schedule",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/schedules/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "schedules",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Schedule ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ແກ້ໄຂເວລາຜ່ອນຜັນ ຫຼື ເວລາເຂົ້າ-ອອກກະ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"graceMinutes\": 15,\n  \"breakMinutes\": 60,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Work Schedule",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/schedules/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "schedules",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "2",
+                  "description": "Schedule ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ລຶບກະເຮັດວຽກ."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07. Holidays (ວັນພັກ)",
+      "description": "CRUD ວັນພັກລັດຖະການ ແລະ ວັນພັກປະຈຳປີ",
+      "item": [
+        {
+          "name": "List Holidays",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/holidays?year=2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "holidays"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2026",
+                  "description": "ປີທີ່ຕ້ອງການກວດວັນພັກ",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "[ທຸກຄົນທີ່ Login] ດຶງລາຍການວັນພັກປະຈຳປີ."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Holiday by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/holidays/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "holidays",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Holiday ID"
+                }
+              ]
+            },
+            "description": "[ທຸກຄົນທີ່ Login] ດຶງຂໍ້ມູນວັນພັກຕາມ ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Holiday",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/holidays",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "holidays"
+              ]
+            },
+            "description": "[Admin/HR] ເພີ່ມວັນພັກໃໝ່ (isRecurring = true ສຳລັບວັນພັກຊ້ຳທຸກປີ).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"holidayDate\": \"2026-12-02\",\n  \"name\": \"ວັນຊາດລາວ (Lao National Day)\",\n  \"isRecurring\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Holiday",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/holidays/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "holidays",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Holiday ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ແກ້ໄຂຂໍ້ມູນວັນພັກ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ວັນຊາດແຫ່ງ ສປປ ລາວ\",\n  \"isRecurring\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Holiday",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/holidays/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "holidays",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Holiday ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ລຶບວັນພັກ."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08. Employees (ຂໍ້ມູນພະນັກງານ)",
+      "description": "ຈັດການປະຫວັດພະນັກງານ ແລະ ການສ້າງພ້ອມບັນຊີ User + ໂຄວຕາວັນລາ",
+      "item": [
+        {
+          "name": "Get My Employee Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/employees/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employees",
+                "me"
+              ]
+            },
+            "description": "[ພະນັກງານ] ເບິ່ງຂໍ້ມູນປະຫວັດພະນັກງານຂອງຕົນເອງ."
+          },
+          "response": []
+        },
+        {
+          "name": "Update My Contact Info",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/employees/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employees",
+                "me"
+              ]
+            },
+            "description": "[ພະນັກງານ] ແກ້ໄຂເບີໂທ ແລະ ທີ່ຢູ່ຂອງຕົນເອງ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"020-5555-9999\",\n  \"address\": \"Sisattanak District, Vientiane Capital\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Employees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/employees?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employees"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "description": "ຈຳນວນຕໍ່ໜ້າ",
+                  "disabled": false
+                },
+                {
+                  "key": "search",
+                  "value": "EMP",
+                  "description": "ຄົ້ນຫາລະຫັດ/ຊື່/ອີເມວ",
+                  "disabled": true
+                },
+                {
+                  "key": "departmentId",
+                  "value": "1",
+                  "description": "ກັ່ນຕອງຕາມພະແນກ",
+                  "disabled": true
+                },
+                {
+                  "key": "positionId",
+                  "value": "1",
+                  "description": "ກັ່ນຕອງຕາມຕຳແໜ່ງ",
+                  "disabled": true
+                },
+                {
+                  "key": "scheduleId",
+                  "value": "1",
+                  "description": "ກັ່ນຕອງຕາມກະວຽກ",
+                  "disabled": true
+                },
+                {
+                  "key": "employmentStatus",
+                  "value": "Active",
+                  "description": "Active | Inactive | Resigned",
+                  "disabled": true
+                },
+                {
+                  "key": "after",
+                  "value": "0",
+                  "description": "Cursor ID",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "[Admin/HR] ດຶງລາຍຊື່ພະນັກງານທັງໝົດ."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Employee by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/employees/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employees",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Employee ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ດຶງຂໍ້ມູນພະນັກງານລາຍບຸກຄົນຕາມ ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Employee (Onboarding + User Account)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/employees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employees"
+              ]
+            },
+            "description": "[Admin/HR] ສ້າງພະນັກງານໃໝ່ ພ້ອມສ້າງບັນຊີ Login (roleId: 4 = Employee) ແລະ ໂຄວຕາວັນລາປີປັດຈຸບັນພາຍໃນ Transaction ດຽວ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeCode\": \"EMP-001\",\n  \"firstName\": \"Somsak\",\n  \"lastName\": \"Phommavong\",\n  \"gender\": \"Male\",\n  \"phone\": \"020-9999-1111\",\n  \"email\": \"emp001@ems.local\",\n  \"address\": \"Chanthabouly, Vientiane\",\n  \"hireDate\": \"2026-01-15\",\n  \"employmentStatus\": \"Active\",\n  \"departmentId\": 1,\n  \"positionId\": 1,\n  \"scheduleId\": 1,\n  \"userAccount\": {\n    \"email\": \"emp001@ems.local\",\n    \"password\": \"Employee@123456\",\n    \"roleId\": 4\n  },\n  \"initializeLeaveBalances\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/employees/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employees",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Employee ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ແກ້ໄຂຂໍ້ມູນພະນັກງານ ຫຼື ປ່ຽນສະຖານະການເຮັດວຽກ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"departmentId\": 1,\n  \"positionId\": 1,\n  \"scheduleId\": 1,\n  \"employmentStatus\": \"Active\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09. Attendance (ການລົງເວລາເຂົ້າ-ອອກວຽກ)",
+      "description": "Clock-in / Clock-out, ປະຫວັດລົງເວລາ ແລະ ການແກ້ໄຂໂດຍ HR",
+      "item": [
+        {
+          "name": "Clock In (ເຂົ້າວຽກ)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/clock-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "clock-in"
+              ]
+            },
+            "description": "[ພະນັກງານ] ກົດລົງເວລາເຂົ້າວຽກ (ຕ້ອງ Login ດ້ວຍບັນຊີທີ່ຜູກກັບ Employee).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"ເຂົ້າວຽກປົກກະຕິ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Clock Out (ອອກວຽກ)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/clock-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "clock-out"
+              ]
+            },
+            "description": "[ພະນັກງານ] ກົດລົງເວລາອອກວຽກ ແລະ ຄຳນວນຊົ່ວໂມງເຮັດວຽກ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"ເລີກວຽກປົກກະຕິ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My Attendance History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/me?limit=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "30",
+                  "description": "ຈຳນວນຕໍ່ໜ້າ",
+                  "disabled": false
+                },
+                {
+                  "key": "startDate",
+                  "value": "2026-11-01",
+                  "description": "ຕັ້ງແຕ່ວັນທີ",
+                  "disabled": true
+                },
+                {
+                  "key": "endDate",
+                  "value": "2026-11-30",
+                  "description": "ຫາວັນທີ",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "Present",
+                  "description": "Present | Late | OnLeave | Absent",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "[ພະນັກງານ] ເບິ່ງປະຫວັດການລົງເວລາຂອງຕົນເອງ."
+          },
+          "response": []
+        },
+        {
+          "name": "Reconcile Daily Attendance (HR/Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/reconcile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                "reconcile"
+              ]
+            },
+            "description": "[Admin/HR] ປະມວນຜົນສະຫຼຸບມື້ເຮັດວຽກ: ໝາຍພະນັກງານທີ່ບໍ່ໄດ້ລົງເວລາເປັນ Holiday ຫຼື Absent.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"workDate\": \"2026-11-27\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List All Attendance (HR/Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance?limit=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "30",
+                  "description": "ຈຳນວນຕໍ່ໜ້າ",
+                  "disabled": false
+                },
+                {
+                  "key": "employeeId",
+                  "value": "1",
+                  "description": "ກັ່ນຕອງຕາມພະນັກງານ",
+                  "disabled": true
+                },
+                {
+                  "key": "departmentId",
+                  "value": "1",
+                  "description": "ກັ່ນຕອງຕາມພະແນກ",
+                  "disabled": true
+                },
+                {
+                  "key": "startDate",
+                  "value": "2026-11-01",
+                  "description": "ຕັ້ງແຕ່ວັນທີ",
+                  "disabled": true
+                },
+                {
+                  "key": "endDate",
+                  "value": "2026-11-30",
+                  "description": "ຫາວັນທີ",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "Late",
+                  "description": "ກັ່ນຕອງຕາມສະຖານະ",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "[Admin/HR] ເບິ່ງລາຍການລົງເວລາທັງໝົດ."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Attendance by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Attendance ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ເບິ່ງລາຍລະອຽດການລົງເວລາຕາມ ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Create Attendance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance"
+              ]
+            },
+            "description": "[Admin/HR] ບັນທຶກຂໍ້ມູນການລົງເວລາຍ້ອນຫຼັງດ້ວຍມື.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": 1,\n  \"scheduleId\": 1,\n  \"workDate\": \"2026-11-25\",\n  \"clockInAt\": \"2026-11-25T01:00:00.000Z\",\n  \"clockOutAt\": \"2026-11-25T10:00:00.000Z\",\n  \"notes\": \"ບັນທຶກຍ້ອນຫຼັງໂດຍ HR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Update Attendance",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/attendance/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "attendance",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Attendance ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ແກ້ໄຂເວລາ ຫຼື ສະຖານະການມາວຽກ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Present\",\n  \"lateMinutes\": 0,\n  \"notes\": \"ປັບປຸງໂດຍ HR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10. Leave Types (ປະເພດວັນລາ)",
+      "description": "CRUD ປະເພດວັນລາ (AL, SL, UL, ...)",
+      "item": [
+        {
+          "name": "List Leave Types",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/leave-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leave-types"
+              ],
+              "query": [
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "description": "ສະເພາະທີ່ເປີດໃຊ້",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "[ທຸກຄົນທີ່ Login] ດຶງປະເພດວັນລາທັງໝົດ."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Leave Type by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/leave-types/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leave-types",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Leave Type ID"
+                }
+              ]
+            },
+            "description": "[ທຸກຄົນທີ່ Login] ເບິ່ງປະເພດວັນລາຕາມ ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Leave Type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leave-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leave-types"
+              ]
+            },
+            "description": "[Admin/HR] ເພີ່ມປະເພດວັນລາໃໝ່.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maternity Leave\",\n  \"code\": \"ML\",\n  \"defaultDays\": 90,\n  \"isPaid\": true,\n  \"requiresApproval\": true,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Leave Type",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leave-types/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leave-types",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Leave Type ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ແກ້ໄຂຂໍ້ມູນປະເພດວັນລາ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"defaultDays\": 15,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Leave Type",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/leave-types/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leave-types",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "4",
+                  "description": "Leave Type ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ລຶບປະເພດວັນລາ."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "11. Leave Balances (ໂຄວຕາວັນລາ)",
+      "description": "ກວດຍອດໂຄວຕາວັນລາ ແລະ ຈັດສັນໂຄວຕາປະຈຳປີ",
+      "item": [
+        {
+          "name": "My Leave Balances",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/leave-balances/me?leaveYear=2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leave-balances",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "leaveYear",
+                  "value": "2026",
+                  "description": "ປີໂຄວຕາວັນລາ",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "[ພະນັກງານ] ເບິ່ງໂຄວຕາວັນລາຄົງເຫຼືອຂອງຕົນເອງ."
+          },
+          "response": []
+        },
+        {
+          "name": "Initialize Year Balances (Bulk)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leave-balances/initialize-year",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leave-balances",
+                "initialize-year"
+              ]
+            },
+            "description": "[Admin/HR] ສ້າງໂຄວຕາວັນລາປະຈຳປີໃຫ້ພະນັກງານ Active ທຸກຄົນອັດຕະໂນມັດ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveYear\": 2026\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List All Leave Balances",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/leave-balances?leaveYear=2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leave-balances"
+              ],
+              "query": [
+                {
+                  "key": "leaveYear",
+                  "value": "2026",
+                  "description": "ປີໂຄວຕາ",
+                  "disabled": false
+                },
+                {
+                  "key": "employeeId",
+                  "value": "1",
+                  "description": "ກັ່ນຕອງຕາມພະນັກງານ",
+                  "disabled": true
+                },
+                {
+                  "key": "leaveTypeId",
+                  "value": "1",
+                  "description": "ກັ່ນຕອງຕາມປະເພດວັນລາ",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "[Admin/HR] ເບິ່ງໂຄວຕາວັນລາຂອງພະນັກງານທັງໝົດ."
+          },
+          "response": []
+        },
+        {
+          "name": "Upsert Employee Leave Balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leave-balances",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leave-balances"
+              ]
+            },
+            "description": "[Admin/HR] ຕັ້ງ ຫຼື ອັບເດດໂຄວຕາ allocatedDays ລາຍບຸກຄົນ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": 1,\n  \"leaveTypeId\": 1,\n  \"leaveYear\": 2026,\n  \"allocatedDays\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Leave Balance by ID",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leave-balances/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leave-balances",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Leave Balance ID"
+                }
+              ]
+            },
+            "description": "[Admin/HR] ປັບຍອດ allocatedDays ຕາມ ID.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"allocatedDays\": 18\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "12. Leave Requests (ໃບຂໍລາພັກ)",
+      "description": "ຍື່ນຂໍລາພັກ, ອະນຸມັດ, ປະຕິເສດ ແລະ ຍົກເລີກໃບລາ",
+      "item": [
+        {
+          "name": "My Leave Requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/leaves/me?limit=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leaves",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "30",
+                  "description": "ຈຳນວນຕໍ່ໜ້າ",
+                  "disabled": false
+                },
+                {
+                  "key": "status",
+                  "value": "Pending",
+                  "description": "Pending | Approved | Rejected | Cancelled",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "[ພະນັກງານ] ເບິ່ງປະຫວັດໃບຂໍລາພັກຂອງຕົນເອງ."
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Leave Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leaves",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leaves"
+              ]
+            },
+            "description": "[ພະນັກງານ] ຍື່ນຂໍລາພັກ (ຕັດວັນເສົາ-ອາທິດ ແລະ ວັນພັກອອກອັດຕະໂນມັດ, ຈອງຍອດ pendingDays).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leaveTypeId\": 1,\n  \"startDate\": \"2026-12-10\",\n  \"endDate\": \"2026-12-11\",\n  \"isHalfDay\": false,\n  \"reason\": \"ລາພັກເຮັດວຽກຄອບຄົວ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List All Leave Requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/leaves?limit=30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leaves"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "30",
+                  "description": "ຈຳນວນຕໍ່ໜ້າ",
+                  "disabled": false
+                },
+                {
+                  "key": "status",
+                  "value": "Pending",
+                  "description": "ກັ່ນຕອງສະຖານະ",
+                  "disabled": true
+                },
+                {
+                  "key": "employeeId",
+                  "value": "1",
+                  "description": "ກັ່ນຕອງພະນັກງານ",
+                  "disabled": true
+                },
+                {
+                  "key": "departmentId",
+                  "value": "1",
+                  "description": "ກັ່ນຕອງພະແນກ",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "[Manager/HR/Admin] ເບິ່ງລາຍການໃບຂໍລາພັກທັງໝົດ."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Leave Request by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/leaves/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leaves",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Leave Request ID"
+                }
+              ]
+            },
+            "description": "[ເຈົ້າຂອງໃບລາ ຫຼື Manager/HR/Admin] ເບິ່ງລາຍລະອຽດໃບລາຕາມ ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Approve Leave Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leaves/:id/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leaves",
+                ":id",
+                "approve"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Leave Request ID"
+                }
+              ]
+            },
+            "description": "[Manager/HR/Admin] ອະນຸມັດໃບລາ: ຍ້າຍ pendingDays -> usedDays ແລະ ຊິ້ງສະຖານະ OnLeave ລົງ attendance.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewNote\": \"ອະນຸມັດຕາມລະບຽບ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reject Leave Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leaves/:id/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leaves",
+                ":id",
+                "reject"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Leave Request ID"
+                }
+              ]
+            },
+            "description": "[Manager/HR/Admin] ປະຕິເສດໃບລາ ແລະ ຄືນຍອດ pendingDays.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewNote\": \"ຊ່ວງນີ້ມີງານດ່ວນ ຂໍໃຫ້ເລື່ອນວັນລາ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Leave Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/leaves/:id/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "leaves",
+                ":id",
+                "cancel"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Leave Request ID"
+                }
+              ]
+            },
+            "description": "[ເຈົ້າຂອງໃບລາ ຫຼື HR/Admin] ຍົກເລີກໃບລາ ແລະ ຄືນໂຄວຕາ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewNote\": \"ຂໍຍົກເລີກໃບລາ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "13. Reports (ລາຍງານສະຫຼຸບ)",
+      "description": "ລາຍງານ Dashboard, ສະຫຼຸບການມາວຽກ ແລະ ສະຫຼຸບການລາພັກ",
+      "item": [
+        {
+          "name": "Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "overview"
+              ]
+            },
+            "description": "[Manager/HR/Admin] ສະຫຼຸບພາບລວມພະນັກງານ, ສະຖິຕິມາວຽກມື້ນີ້ ແລະ ໃບລາລໍຖ້າອະນຸມັດ."
+          },
+          "response": []
+        },
+        {
+          "name": "Attendance Summary Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/attendance-summary?startDate=2026-11-01&endDate=2026-11-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "attendance-summary"
+              ],
+              "query": [
+                {
+                  "key": "startDate",
+                  "value": "2026-11-01",
+                  "description": "ວັນທີເລີ່ມຕົ້ນ (YYYY-MM-DD)",
+                  "disabled": false
+                },
+                {
+                  "key": "endDate",
+                  "value": "2026-11-30",
+                  "description": "ວັນທີສິ້ນສຸດ (YYYY-MM-DD)",
+                  "disabled": false
+                },
+                {
+                  "key": "departmentId",
+                  "value": "1",
+                  "description": "ກັ່ນຕອງຕາມພະແນກ",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "[Manager/HR/Admin] ສະຫຼຸບມື້ມາວຽກ/ມາຊ້າ/ຂາດວຽກ/ຊົ່ວໂມງເຮັດວຽກລາຍບຸກຄົນ."
+          },
+          "response": []
+        },
+        {
+          "name": "Leave Summary Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/leave-summary?leaveYear=2026",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reports",
+                "leave-summary"
+              ],
+              "query": [
+                {
+                  "key": "leaveYear",
+                  "value": "2026",
+                  "description": "ປີໂຄວຕາວັນລາ",
+                  "disabled": false
+                },
+                {
+                  "key": "departmentId",
+                  "value": "1",
+                  "description": "ກັ່ນຕອງຕາມພະແນກ",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "[Manager/HR/Admin] ສະຫຼຸບໂຄວຕາ ແລະ ຍອດໃຊ້ວັນລາປະຈຳປີລາຍບຸກຄົນ."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "14. System & Health (ສະຖານະລະບົບ)",
+      "description": "Health, Readiness ແລະ OpenAPI Specification",
+      "item": [
+        {
+          "name": "API Service Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api"
+              ]
+            },
+            "description": "[Public] ກວດຂໍ້ມູນເວີຊັນຂອງລະບົບ.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Liveness Check (/health)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "[Public] ກວດສະຖານະວ່າເຊີບເວີຍັງເປີດຢູ່.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Readiness Check (/ready)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            },
+            "description": "[Public] ກວດຄວາມພ້ອມຂອງລະບົບ ແລະ ການເຊື່ອມຕໍ່ MySQL.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "OpenAPI JSON (/docs-json)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/docs-json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "docs-json"
+              ]
+            },
+            "description": "[Public] ດຶງ OpenAPI JSON (ສາມາດເປີດ /docs ໃນ Browser ເພື່ອເບິ່ງ Swagger UI).",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
